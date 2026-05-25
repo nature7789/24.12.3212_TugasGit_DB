@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Event;
 use App\Models\Category;
+use App\Models\Partner; // <-- Tambahan: Import model Partner ke sini
 
 class HomeController extends Controller
 {
@@ -12,6 +13,9 @@ class HomeController extends Controller
     {
         // Ambil semua kategori untuk tombol filter
         $categories = Category::all();
+
+        // Ambil semua data partner untuk ditampilkan di bawah (Soal 4)
+        $partners = Partner::all(); // <-- Tambahan: Mengambil isi tabel partner
 
         // Mulai query pencarian event
         $query = Event::query();
@@ -28,6 +32,7 @@ class HomeController extends Controller
         $events = $query->latest()->get();
 
         // Kirim ke halaman depan (cek apakah pakai welcome atau home)
-        return view('welcome', compact('categories', 'events'));
+        // Tambahan: Pastikan variabel 'partners' ikut dikirim ke dalam fungsi compact
+        return view('welcome', compact('categories', 'events', 'partners'));
     }
 }

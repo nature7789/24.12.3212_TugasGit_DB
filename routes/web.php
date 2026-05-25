@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\CategoryController; 
+use App\Http\Controllers\Admin\PartnerController; // <-- Ini tambahan untuk Partner
 
 Route::get('/profil', function () { return view('profil'); });
 Route::get('/katalog', function () { return view('katalog'); });
@@ -23,7 +24,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.'], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     
     Route::resource('events', AdminEventController::class);
-    
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
-    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index'); 
+    
+    // Ini diubah jadi resource biar fungsi Tambah, Edit, Hapus kategori jalan
+    Route::resource('categories', CategoryController::class); 
+    
+    // Ini tambahan rute baru untuk mengelola Partner
+    Route::resource('partners', PartnerController::class); 
 });

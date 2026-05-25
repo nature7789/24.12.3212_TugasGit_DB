@@ -1,54 +1,97 @@
 @extends('layouts.admin')
-
 @section('content')
-<div class="flex justify-between items-center mb-8">
-    <h1 class="text-3xl font-bold">Manajemen Kategori</h1>
-    <button class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
-        + Tambah Kategori
-    </button>
+
+<div class="mb-8">
+    <h2 class="text-3xl font-bold text-slate-800">Kelola Kategori</h2>
+    <p class="text-slate-500 mt-2">Atur daftar kategori event untuk memudahkan pencarian pengguna.</p>
 </div>
 
-<div class="bg-white rounded-xl border shadow-sm overflow-hidden">
+@if(session('success'))
+<div class="mb-6 p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 rounded-r-lg font-medium shadow-sm">
+    {{ session('success') }}
+</div>
+@endif
+
+<div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+    <form action="{{ route('admin.categories.index') }}" method="GET" class="flex gap-3 w-full md:w-auto">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Kategori..." class="border border-slate-200 bg-slate-50 px-4 py-2.5 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none w-full md:w-64 transition-all">
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold shadow-md shadow-indigo-200 transition-all">Cari</button>
+        @if(request('search')) 
+            <a href="{{ route('admin.categories.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-5 py-2.5 rounded-xl font-semibold transition-all">Reset</a> 
+        @endif
+    </form>
+    
+    <form action="{{ route('admin.categories.store') }}" method="POST" class="flex gap-3 w-full md:w-auto">
+        @csrf
+        <input type="text" name="name" placeholder="Nama Kategori" class="border border-slate-200 bg-slate-50 px-4 py-2.5 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none w-full md:w-48 transition-all" required>
+        <input type="text" name="slug" placeholder="Slug (opsional)" class="border border-slate-200 bg-slate-50 px-4 py-2.5 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none w-full md:w-40 transition-all" required>
+        <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-semibold shadow-md shadow-emerald-200 transition-all">+ Tambah</button>
+    </form>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     <table class="w-full text-left border-collapse">
-        <thead class="bg-slate-100 text-slate-600 font-semibold">
+        <thead class="bg-slate-50/80 border-b border-slate-100">
             <tr>
-                <th class="p-4 border-b">No</th>
-                <th class="p-4 border-b">Nama Kategori</th>
-                <th class="p-4 border-b">Aksi</th>
+                <th class="p-5 font-bold text-slate-600 text-sm text-center w-20">ID</th>
+                <th class="p-5 font-bold text-slate-600 text-sm">Nama Kategori</th>
+                <th class="p-5 font-bold text-slate-600 text-sm text-center w-52">Aksi</th>
             </tr>
         </thead>
-        <tbody>
-            <tr class="hover:bg-slate-50 transition">
-                <td class="p-4 border-b">1</td>
-                <td class="p-4 border-b font-medium">Seminar</td>
-                <td class="p-4 border-b">
-                    <div class="flex gap-2">
-                        <button class="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-md text-sm font-medium hover:bg-amber-200 transition">Edit</button>
-                        <button class="px-3 py-1.5 bg-rose-100 text-rose-700 rounded-md text-sm font-medium hover:bg-rose-200 transition">Hapus</button>
-                    </div>
+        <tbody class="divide-y divide-slate-100">
+            @forelse($categories as $cat)
+            <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="p-5 text-slate-500 text-center font-medium">{{ $cat->id }}</td>
+                <td class="p-5 font-bold text-slate-800">{{ $cat->name }}</td>
+                <td class="p-5 flex justify-center gap-3">
+                    <button onclick="editCat({{ $cat->id }}, '{{ $cat->name }}', '{{ $cat->slug }}')" class="bg-amber-100 text-amber-700 hover:bg-amber-200 px-4 py-2 rounded-xl text-sm font-bold transition-colors">Edit</button>
+                    <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus kategori ini?');">
+                        @csrf @method('DELETE')
+                        <button class="bg-rose-100 text-rose-700 hover:bg-rose-200 px-4 py-2 rounded-xl text-sm font-bold transition-colors">Hapus</button>
+                    </form>
                 </td>
             </tr>
-            <tr class="hover:bg-slate-50 transition">
-                <td class="p-4 border-b">2</td>
-                <td class="p-4 border-b font-medium">Konser</td>
-                <td class="p-4 border-b">
-                    <div class="flex gap-2">
-                        <button class="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-md text-sm font-medium hover:bg-amber-200 transition">Edit</button>
-                        <button class="px-3 py-1.5 bg-rose-100 text-rose-700 rounded-md text-sm font-medium hover:bg-rose-200 transition">Hapus</button>
-                    </div>
-                </td>
+            @empty
+            <tr>
+                <td colspan="3" class="p-10 text-center text-slate-400 font-medium">Belum ada data kategori.</td>
             </tr>
-            <tr class="hover:bg-slate-50 transition">
-                <td class="p-4 border-b">3</td>
-                <td class="p-4 border-b font-medium">Workshop</td>
-                <td class="p-4 border-b">
-                    <div class="flex gap-2">
-                        <button class="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-md text-sm font-medium hover:bg-amber-200 transition">Edit</button>
-                        <button class="px-3 py-1.5 bg-rose-100 text-rose-700 rounded-md text-sm font-medium hover:bg-rose-200 transition">Hapus</button>
-                    </div>
-                </td>
-            </tr>
+            @endforelse
         </tbody>
     </table>
 </div>
+
+<div id="modal-edit" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center transition-all">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform transition-all">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-slate-800">Edit Kategori</h3>
+            <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="text-slate-400 hover:text-rose-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <form id="form-edit" method="POST" class="space-y-5">
+            @csrf @method('PUT')
+            <div>
+                <label class="block text-sm font-bold text-slate-600 mb-2">Nama Kategori</label>
+                <input type="text" id="edit-name" name="name" class="w-full border border-slate-200 bg-slate-50 px-4 py-3 rounded-xl focus:ring-2 focus:ring-amber-500 focus:bg-white outline-none transition-all" required>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-600 mb-2">Slug</label>
+                <input type="text" id="edit-slug" name="slug" class="w-full border border-slate-200 bg-slate-50 px-4 py-3 rounded-xl focus:ring-2 focus:ring-amber-500 focus:bg-white outline-none transition-all" required>
+            </div>
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="px-5 py-2.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold transition-colors">Batal</button>
+                <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold shadow-md shadow-amber-200 transition-all">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editCat(id, name, slug) {
+        document.getElementById('modal-edit').classList.remove('hidden');
+        document.getElementById('form-edit').action = '/admin/categories/' + id;
+        document.getElementById('edit-name').value = name;
+        document.getElementById('edit-slug').value = slug;
+    }
+</script>
 @endsection
