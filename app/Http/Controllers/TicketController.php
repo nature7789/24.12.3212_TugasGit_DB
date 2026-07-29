@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
 {
-    public function ticket()
+    public function show(Transaction $transaction)
     {
-        return view('ticket');
+        // Panggil data transaksi sekalian bawa data event-nya
+        $transaction->load('event');
+        
+        return view('ticket.show', compact('transaction'));
     }
 }

@@ -42,7 +42,11 @@
             @forelse($partners as $p)
             <tr class="hover:bg-slate-50/50 transition-colors">
                 <td class="p-5 text-center">
-                    <img src="{{ $p->logo_url ?? 'https://placehold.co/100x50?text=No+Logo' }}" class="h-10 mx-auto object-contain rounded">
+                    {{-- PERBAIKAN UTAMA: Gunakan asset(), tambahkan alt, dan onerror untuk mencegah "Gagal" --}}
+                    <img src="{{ asset($p->logo_url) }}" 
+                         alt="Logo {{ $p->name }}" 
+                         class="h-10 mx-auto object-contain rounded"
+                         onerror="this.onerror=null; this.src='https://placehold.co/100x50?text=No+Logo';">
                 </td>
                 <td class="p-5 font-bold text-slate-800">{{ $p->name }}</td>
                 <td class="p-5 flex justify-center gap-3">
@@ -62,6 +66,7 @@
     </table>
 </div>
 
+{{-- Modal Edit Partner --}}
 <div id="modal-edit-partner" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center transition-all">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 transform transition-all">
         <div class="flex justify-between items-center mb-6">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Partner;
+use App\Models\Review; // Tambahkan ini untuk mengambil data Review
 use Illuminate\Http\Request;
 
 class PartnerController extends Controller
@@ -19,6 +20,22 @@ class PartnerController extends Controller
         
         $partners = $query->latest()->get();
         return view('admin.partners.index', compact('partners'));
+    }
+
+    // TAMBAHAN: Fungsi Show untuk menampilkan detail profil penyelenggara beserta review-nya
+    public function show($id)
+    {
+        $partner = Partner::findOrFail($id);
+
+        // Ambil semua review dari event yang dimiliki oleh partner ini
+        $reviews = Review::whereHas('event', function($q) use ($id) {
+            $q->where('partner_id', $id);
+        })->with('user')->latest()->get();
+
+        // Hitung rata-rata rating untuk nilai tambah di UI
+        $averageRating = $reviews->avg('rating');
+
+        return view('admin.partners.show', compact('partner', 'reviews', 'averageRating'));
     }
 
     public function store(Request $request)
